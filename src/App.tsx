@@ -361,6 +361,19 @@ function App() {
                       {form!.tipo_cobro === 'horas' ? 'Se cobra por tiempo con la tarifa de cada abogado.' : 'Se cobra con honorarios fijos; los tiempos de este proyecto nacen como no facturables.'}
                     </p>
                   </div>
+                  <div className="space-y-2 lg:col-span-2">
+                    <Label className={labelCls}>Agrupar en Prebills</Label>
+                    <div role="radiogroup" aria-label="Agrupar en Prebills" className="flex bg-slate-50 p-1 rounded-lg border border-slate-200">
+                      {([['cliente', 'Con el cliente'], ['proyecto', 'Prebill propia']] as const).map(([key, label]) => (
+                        <button key={key} type="button" role="radio" aria-checked={form!.agrupacion === key} onClick={() => set('agrupacion', key)}
+                          className={cn('flex-1 px-2 py-2 text-xs font-semibold rounded-md transition-all',
+                            form!.agrupacion === key ? 'bg-gradient-to-r from-theme-from to-theme-to text-white shadow-sm' : 'text-slate-500 hover:text-theme-text hover:bg-theme-light')}>{label}</button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {form!.agrupacion === 'proyecto' ? 'Este proyecto lleva siempre su propia Prebill.' : 'Va en una sola Prebill con los demás proyectos del cliente (dividida por proyecto).'} Aplica a las Prebills que se creen después.
+                    </p>
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="honorario" className={labelCls}>{form!.tipo_cobro === 'iguala' ? 'Iguala mensual *' : 'Honorario fijo'} ({form!.moneda})</Label>
                     <Input id="honorario" inputMode="decimal" value={form!.honorario} onChange={e => set('honorario', e.target.value)}

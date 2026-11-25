@@ -62,3 +62,12 @@ test('quién puede cubrir cada rol: general cubre ambos', () => {
   assert.equal(lib.puedeRol('cobranza', 'ambos'), false)
   assert.equal(lib.puedeRol(undefined, 'facturacion'), false)
 })
+
+test('agrupación: solo se manda si cambia', () => {
+  const p = { id: 1, nombre: 'P', cliente_id: '1', moneda: 'MXN', activo: 1, tipo_cobro: 'horas', honorario_fijo: null, zoho_tax_id: null }
+  const f = lib.formFromProyecto(p)
+  assert.equal(f.agrupacion, 'cliente')
+  assert.deepEqual(lib.buildPatch(p, f), {})
+  assert.deepEqual(lib.buildPatch(p, { ...f, agrupacion: 'proyecto' }), { prebill_agrupacion: 'proyecto' })
+  assert.deepEqual(lib.buildPatch({ ...p, prebill_agrupacion: 'proyecto' }, { ...f, agrupacion: 'proyecto' }), {})
+})

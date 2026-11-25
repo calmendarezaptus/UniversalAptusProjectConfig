@@ -3,6 +3,7 @@ import { API_BASE } from './api'
 // Configuración de un proyecto en ReportesSandbox: datos, tarifas del proyecto y responsables.
 // Nada de esto escribe en Books (crear el proyecto en Books y sincronizar tareas quedan fuera).
 export type TipoCobro = 'horas' | 'fijo' | 'iguala'
+export type Agrupacion = 'cliente' | 'proyecto'
 export const TIPO_COBRO_LABEL: Record<TipoCobro, string> = { horas: 'Por hora', fijo: 'Cuota fija', iguala: 'Iguala mensual' }
 export const MONEDAS = ['MXN', 'USD', 'EUR'] as const
 export type Rol = 'facturacion' | 'cobranza'
@@ -20,6 +21,7 @@ export interface ProyectoDetalle {
   id: number; nombre: string; cliente_id: string; cliente_nombre?: string; moneda: string; activo: number
   tipo_cobro: TipoCobro; honorario_fijo: number | null; zoho_tax_id: string | null; nombre_completo?: string
   zoho_project_name?: string | null; zoho_project_code?: string | null
+  prebill_agrupacion?: Agrupacion | null
 }
 export interface Tarifa {
   id: number; moneda: string; tarifa: number; proyecto_id: number | null; abogado_id: number | null; tipo_id: number | null
@@ -94,11 +96,11 @@ export function parseMoney(value: string, { allowZero = true } = {}): number {
   return n
 }
 
-export interface DatosForm { nombre: string; tipo_cobro: TipoCobro; honorario: string; moneda: string; zoho_tax_id: string; activo: boolean }
+export interface DatosForm { nombre: string; tipo_cobro: TipoCobro; honorario: string; moneda: string; zoho_tax_id: string; activo: boolean; agrupacion: Agrupacion }
 
 export const formFromProyecto = (p: ProyectoDetalle): DatosForm => ({
   nombre: p.nombre, tipo_cobro: p.tipo_cobro, honorario: p.honorario_fijo == null ? '' : p.honorario_fijo.toFixed(2),
-  moneda: p.moneda, zoho_tax_id: p.zoho_tax_id || '', activo: Number(p.activo) === 1,
+  moneda: p.moneda, zoho_tax_id: p.zoho_tax_id || '', activo: Number(p.activo) === 1, agrupacion: p.prebill_agrupacion || 'cliente',
 })
 
 // Solo se manda lo que cambió. Con iguala el honorario es obligatorio; "por hora" no lo usa.
@@ -115,6 +117,7 @@ export function buildPatch(p: ProyectoDetalle, f: DatosForm): Record<string, unk
   if (f.moneda !== p.moneda) patch.moneda = f.moneda
   if (f.zoho_tax_id !== (p.zoho_tax_id || '')) patch.zoho_tax_id = f.zoho_tax_id
   if (f.activo !== (Number(p.activo) === 1)) patch.activo = f.activo
+  if (f.agrupacion !== (p.prebill_agrupacion || 'cliente')) patch.prebill_agrupacion = f.agrupacion
   return patch
 }
 
