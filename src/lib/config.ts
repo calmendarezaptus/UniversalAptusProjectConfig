@@ -5,7 +5,6 @@ import { API_BASE } from './api'
 export type TipoCobro = 'horas' | 'fijo' | 'iguala'
 export type Agrupacion = 'cliente' | 'proyecto'
 export const TIPO_COBRO_LABEL: Record<TipoCobro, string> = { horas: 'Por hora', fijo: 'Cuota fija', iguala: 'Iguala mensual' }
-export const MONEDAS = ['MXN', 'USD', 'EUR'] as const
 export type Rol = 'facturacion' | 'cobranza'
 export const ROL_LABEL: Record<Rol, string> = { facturacion: 'Facturación', cobranza: 'Cobranza' }
 // Qué puede ser cada abogado como responsable. "general" cubre facturación y cobranza.

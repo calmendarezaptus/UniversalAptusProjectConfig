@@ -20,11 +20,12 @@ import { cardCls, gradientBtnCls, inputCls, labelCls, sectionIconCls, sectionTit
 import { loadAbogados, loadClientes, loadNiveles, loadProyectos, type Abogado, type Cliente, type Option, type Proyecto } from '@/lib/catalogs'
 import {
   buildPatch, createResponsable, createTarifa, deleteResponsable, deleteTarifa, formatMoney, formFromProyecto, getClienteConfig,
-  getElegibles, getImpuestos, getProyecto, getResponsables, getTarifas, MONEDAS, parseMoney, puedeRol, resolverResponsables, resolverTarifa,
+  getElegibles, getImpuestos, getProyecto, getResponsables, getTarifas, parseMoney, puedeRol, resolverResponsables, resolverTarifa,
   ROL_ASIGNAR_LABEL, ROL_LABEL, tarifaQuien, TIPO_COBRO_LABEL, TIPO_RESPONSABLE_LABEL, updateProyecto, updateTarifa,
   type DatosForm, type Impuesto, type ProyectoDetalle, type ResolverResponsables, type ResolverTarifa, type Responsable, type Rol, type RolAsignar,
   type Tarifa, type TipoCobro, type TipoResponsable,
 } from '@/lib/config'
+import { opcionesMoneda, useMonedas } from '@/lib/monedas'
 import { MenuButton } from '@/components/MenuButton'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
@@ -58,6 +59,7 @@ function App() {
     else setOrganizationId(orgId)
   }, [])
 
+  const monedas = useMonedas(organizationId)
   const [clientes, reloadClientes] = useCatalog<Cliente>(organizationId, loadClientes, 'los clientes')
   const [proyectos, reloadProyectos] = useCatalog<Proyecto>(organizationId, loadProyectos, 'los proyectos')
   const [abogados] = useCatalog<Abogado>(organizationId, loadAbogados, 'los abogados')
@@ -383,7 +385,7 @@ function App() {
                     <Label className={labelCls}>Moneda</Label>
                     <Select value={form!.moneda} onValueChange={v => set('moneda', v)}>
                       <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent>{MONEDAS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                      <SelectContent>{opcionesMoneda(monedas, form!.moneda, detalle?.moneda).map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                     </Select>
                     <p className="text-[11px] text-slate-500">Solo se puede cambiar si el proyecto no tiene capturas.</p>
                   </div>
