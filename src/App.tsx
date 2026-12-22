@@ -27,6 +27,7 @@ import {
 } from '@/lib/config'
 import { opcionesMoneda, useMonedas } from '@/lib/monedas'
 import { MenuButton } from '@/components/MenuButton'
+import { impuestoDespacho, usePerfil } from '@/lib/perfil'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 type Loadable<T> = { rows: T[]; loading: boolean; error: string }
@@ -48,6 +49,8 @@ function useCatalog<T>(org: string | null, loader: (org: string, force?: boolean
 const uncertainOf = (error: unknown) => error instanceof Error && 'uncertain' in error && (error as { uncertain?: boolean }).uncertain === true
 
 function App() {
+  // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
+  usePerfil()
   const [theme, setTheme] = useTheme()
   const [organizationId, setOrganizationId] = useState<string | null>(null)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })
@@ -106,7 +109,7 @@ function App() {
     setIvaCliente('')
     if (!organizationId || !detalle) return
     getClienteConfig(organizationId, String(detalle.cliente_id))
-      .then(c => setIvaCliente(c?.impuesto ? `${c.impuesto.nombre} (${c.impuesto.porcentaje}%)` : 'sin IVA configurado'))
+      .then(c => setIvaCliente(c?.impuesto ? `${c.impuesto.nombre} (${c.impuesto.porcentaje}%)` : `sin ${impuestoDespacho()} configurado`))
       .catch(() => setIvaCliente(''))
   }, [organizationId, detalle?.cliente_id]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -278,7 +281,7 @@ function App() {
                 <ThemeMenu theme={theme} setTheme={setTheme} />
                 <MenuButton />
               </div>
-              <p className="text-slate-500 text-sm mt-0.5">Tipo de cobro, IVA, tarifas y responsables del proyecto en Aptus</p>
+              <p className="text-slate-500 text-sm mt-0.5">Tipo de cobro, {impuestoDespacho()}, tarifas y responsables del proyecto en Aptus</p>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 mt-4 lg:mt-0 w-full lg:w-auto">
@@ -390,7 +393,7 @@ function App() {
                     <p className="text-[11px] text-slate-500">Solo se puede cambiar si el proyecto no tiene capturas.</p>
                   </div>
                   <div className="space-y-2 lg:col-span-2">
-                    <Label className={labelCls}>IVA</Label>
+                    <Label className={labelCls}>{impuestoDespacho()}</Label>
                     <Select value={form!.zoho_tax_id || NO_TAX} onValueChange={v => set('zoho_tax_id', v === NO_TAX ? '' : v)}>
                       <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                       <SelectContent className="max-h-64">
